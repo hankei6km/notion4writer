@@ -148,7 +148,7 @@ notion4writer page --print-result-items
 ```
 
 ```json
-{"id":"1234-XXXX-XXXX-XXXX","meta":{"title":"Test Page1","emoji":"📄","type":"idea","topics":["test"],"published":false},"slug":"page1","content":{"page":{"path":"articles/page1.md"},"image":{"written":["images/page1/page1-1-123456AB.jpg","images/page1/page1-2-123456AB.jpg"],"existing":["images/page1/page1-3-123456AB.jpg"],"removed":["images/page1/page1-4-123456AB.jpg"]}}}'
+{"id":"1234-XXXX-XXXX-XXXX","meta":{"title":"Test Page1","emoji":"📄","type":"idea","topics":["test"],"published":false},"slug":"page1","content":{"page":{"path":"articles/page1.md"},"image":{"written":["images/page1/page1-1-123456AB.jpg","images/page1/page1-2-123456AB.jpg"],"existing":["images/page1/page1-3-123456AB.jpg"],"removed":["images/page1/page1-4-123456AB.jpg"]}}}
 {"id":"5678-XXXX-XXXX-XXXX","meta":{"title":"Test Page2","emoji":"📄","type":"idea","topics":["test"],"published":false},"slug":"page2","content":{"page":{"path":"articles/page2.md"},"image":{"written":["images/page2/page2-1-123456AB.jpg","images/page2/page2-2-123456AB.jpg","images/page2/page2-3-123456AB.jpg"],"existing":[],"removed":[]}}}
 ```
 
