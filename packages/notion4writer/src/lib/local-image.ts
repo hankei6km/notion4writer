@@ -54,6 +54,7 @@ export type LocalImageResult = {
 export class LocalImage {
     protected options: LocalsImageOptions
     protected imageList: LocalImageListItem[] = []
+    private imageIndex: number = 1
     constructor(options: LocalsImageOptions) {
         this.options = options
     }
@@ -61,7 +62,6 @@ export class LocalImage {
     localImage(tree: Root | Element): void {
         const options = this.options
         const abbrev = 8
-        let imageIndex = 1
         return spliceChildren(tree, {
             ...folders.getCallbacks({
                 folders: [{
@@ -95,11 +95,11 @@ export class LocalImage {
 
                     this.imageList.push({
                         url,
-                        path: options.files.imageFilePath(options.pathResolvers.pageImageFileName(options.images, options.slug, imageIndex, filenameDigest, ext))
+                        path: options.files.imageFilePath(options.pathResolvers.pageImageFileName(options.images, options.slug, this.imageIndex, filenameDigest, ext))
                     })
-                    const imagePath = options.files.imageSrcPath(options.pathResolvers.pageImageSrc(url, options.images, options.slug, imageIndex, filenameDigest, ext))
+                    const imagePath = options.files.imageSrcPath(options.pathResolvers.pageImageSrc(url, options.images, options.slug, this.imageIndex, filenameDigest, ext))
                     item.contents[0].children[0].properties.src = imagePath
-                    imageIndex++
+                    this.imageIndex++
                 } else if (folders.select(item, 'details') || folders.select(item, 'callout')) {
                     for (const c of item.contents) {
                         // summmry やアイコンの div などもまとめて処理している。
