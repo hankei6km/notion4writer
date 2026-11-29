@@ -10,7 +10,10 @@
     "directory": "packages/notion4writer-cli"
   },
   "type": "module",
-  "main": "index.js",
+  "files": [
+    "dist"
+  ],
+  "main": "dist/index.js",
   "bin": {
     "notion4writer": "dist/main.js"
   },
