@@ -167,15 +167,19 @@ describe('LocalImage', () => {
         const tree: Root = {
             type: 'root', children: [
                 h('p', 'This is a paragraph.'),
+                h('figure', [
+                    h('img', { src: 'https://example.com/image1.png' }),
+                    h('figcaption', 'Image 1 caption')
+                ]),
                 h('div', { 'style': 'background-color: #EBECED;' }, [
                     h('p', 'This is a callout.'),
                     h('figure', [
-                        h('img', { src: 'https://example.com/image1.png' }),
-                        h('figcaption', 'Image 1 caption')
-                    ]),
-                    h('figure', [
                         h('img', { src: 'https://example.com/image2.png' }),
                         h('figcaption', 'Image 2 caption')
+                    ]),
+                    h('figure', [
+                        h('img', { src: 'https://example.com/image3.png' }),
+                        h('figcaption', 'Image 3 caption')
                     ])
                 ])
             ]
@@ -183,35 +187,43 @@ describe('LocalImage', () => {
         localImage.localImage(tree)
         assert.deepStrictEqual(localImage.getImageList(), [
             { url: 'https://example.com/image1.png', path: 'mocked-path-images-test-slug-1-image1.png-mocked-digest-.png' },
-            { url: 'https://example.com/image2.png', path: 'mocked-path-images-test-slug-2-image2.png-mocked-digest-.png' }
+            { url: 'https://example.com/image2.png', path: 'mocked-path-images-test-slug-2-image2.png-mocked-digest-.png' },
+            { url: 'https://example.com/image3.png', path: 'mocked-path-images-test-slug-3-image3.png-mocked-digest-.png' }
         ])
         assert.deepStrictEqual(tree, {
             type: 'root', children: [
                 h('p', 'This is a paragraph.'),
+                h('figure', [
+                    h('img', { src: 'mocked-src-path-https://example.com/image1.png-images-test-slug-1-image1.png-mocked-digest-.png' }),
+                    h('figcaption', 'Image 1 caption')
+                ]),
                 h('div', { 'style': 'background-color: #EBECED;' }, [
                     h('p', 'This is a callout.'),
                     h('figure', [
-                        h('img', { src: 'mocked-src-path-https://example.com/image1.png-images-test-slug-1-image1.png-mocked-digest-.png' }),
-                        h('figcaption', 'Image 1 caption')
-                    ]),
-                    h('figure', [
                         h('img', { src: 'mocked-src-path-https://example.com/image2.png-images-test-slug-2-image2.png-mocked-digest-.png' }),
                         h('figcaption', 'Image 2 caption')
+                    ]),
+                    h('figure', [
+                        h('img', { src: 'mocked-src-path-https://example.com/image3.png-images-test-slug-3-image3.png-mocked-digest-.png' }),
+                        h('figcaption', 'Image 3 caption')
                     ]),
                 ])
             ]
         })
         assert.deepStrictEqual(mockFileNameDiget.mock.calls.map(call => call.arguments), [
             ['https://example.com/image1.png', 8],
-            ['https://example.com/image2.png', 8]
+            ['https://example.com/image2.png', 8],
+            ['https://example.com/image3.png', 8]
         ])
         assert.deepStrictEqual(mockImageFilePath.mock.calls.map(call => call.arguments), [
             [[['images', 'test-slug', '1', 'image1.png-mocked-digest'], '.png']],
-            [[['images', 'test-slug', '2', 'image2.png-mocked-digest'], '.png']]
+            [[['images', 'test-slug', '2', 'image2.png-mocked-digest'], '.png']],
+            [[['images', 'test-slug', '3', 'image3.png-mocked-digest'], '.png']]
         ])
         assert.deepStrictEqual(mockImageSrcPath.mock.calls.map(call => call.arguments), [
             [[['https://example.com/image1.png', 'images', 'test-slug', '1', 'image1.png-mocked-digest'], '.png']],
-            [[['https://example.com/image2.png', 'images', 'test-slug', '2', 'image2.png-mocked-digest'], '.png']]
+            [[['https://example.com/image2.png', 'images', 'test-slug', '2', 'image2.png-mocked-digest'], '.png']],
+            [[['https://example.com/image3.png', 'images', 'test-slug', '3', 'image3.png-mocked-digest'], '.png']]
         ])
     })
     it('should write content to files and remove old files', async (t) => {
