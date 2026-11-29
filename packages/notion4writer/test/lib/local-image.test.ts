@@ -136,6 +136,84 @@ describe('LocalImage', () => {
             [[['https://example.com/image2.png', 'images', 'test-slug', '2', 'image2.png-mocked-digest'], '.png']]
         ])
     })
+    it('should replace image URLs with local paths and update the image list in nested blocks', (t) => {
+        const dirs = { pages: 'articles', images: 'images' }
+        const slugValue = 'test-slug'
+        const testPathResolvers = new BaseTestPathResolvers()
+        const testFiles = new BaseTestFiles()
+        const mockFileNameDiget = t.mock.method(testFiles, 'fileNameDigest', (url: string, abbrev?: number) => {
+            return `${path.basename((new URL(url)).pathname)}-mocked-digest`
+        })
+        const mockFileExt = t.mock.method(testFiles, 'fileExt', (url: string) => {
+            return path.extname((new URL(url)).pathname)
+        })
+        const mockImageFilePath = t.mock.method(testFiles, 'imageFilePath', (pathExt: [string[], string]) => {
+            return `mocked-path-${pathExt[0].join('-')}-${pathExt[1]}`
+        })
+        // relafivePath はコールされない。されたらおかしい。
+        //const mockRelativePath = t.mock.method(testFiles, 'relativePath', (path: string) => {
+        //    return `mocked-relative-path-${path}`
+        //})
+        const mockImageSrcPath = t.mock.method(testFiles, 'imageSrcPath', (pathExt: [string[], string]) => {
+            return `mocked-src-path-${pathExt[0].join('-')}-${pathExt[1]}`
+        })
+        const requester = new BaseTestRequester()
+        class TestLocalImage extends LocalImage {
+            getImageList() {
+                return this.imageList
+            }
+        }
+        const localImage = new TestLocalImage({ images: dirs.images, slug: slugValue, requester, files: testFiles, pathResolvers: testPathResolvers })
+        const tree: Root = {
+            type: 'root', children: [
+                h('p', 'This is a paragraph.'),
+                h('div', { 'style': 'background-color: #EBECED;' }, [
+                    h('p', 'This is a callout.'),
+                    h('figure', [
+                        h('img', { src: 'https://example.com/image1.png' }),
+                        h('figcaption', 'Image 1 caption')
+                    ]),
+                    h('figure', [
+                        h('img', { src: 'https://example.com/image2.png' }),
+                        h('figcaption', 'Image 2 caption')
+                    ])
+                ])
+            ]
+        }
+        localImage.localImage(tree)
+        assert.deepStrictEqual(localImage.getImageList(), [
+            { url: 'https://example.com/image1.png', path: 'mocked-path-images-test-slug-1-image1.png-mocked-digest-.png' },
+            { url: 'https://example.com/image2.png', path: 'mocked-path-images-test-slug-2-image2.png-mocked-digest-.png' }
+        ])
+        assert.deepStrictEqual(tree, {
+            type: 'root', children: [
+                h('p', 'This is a paragraph.'),
+                h('div', { 'style': 'background-color: #EBECED;' }, [
+                    h('p', 'This is a callout.'),
+                    h('figure', [
+                        h('img', { src: 'mocked-src-path-https://example.com/image1.png-images-test-slug-1-image1.png-mocked-digest-.png' }),
+                        h('figcaption', 'Image 1 caption')
+                    ]),
+                    h('figure', [
+                        h('img', { src: 'mocked-src-path-https://example.com/image2.png-images-test-slug-2-image2.png-mocked-digest-.png' }),
+                        h('figcaption', 'Image 2 caption')
+                    ]),
+                ])
+            ]
+        })
+        assert.deepStrictEqual(mockFileNameDiget.mock.calls.map(call => call.arguments), [
+            ['https://example.com/image1.png', 8],
+            ['https://example.com/image2.png', 8]
+        ])
+        assert.deepStrictEqual(mockImageFilePath.mock.calls.map(call => call.arguments), [
+            [[['images', 'test-slug', '1', 'image1.png-mocked-digest'], '.png']],
+            [[['images', 'test-slug', '2', 'image2.png-mocked-digest'], '.png']]
+        ])
+        assert.deepStrictEqual(mockImageSrcPath.mock.calls.map(call => call.arguments), [
+            [[['https://example.com/image1.png', 'images', 'test-slug', '1', 'image1.png-mocked-digest'], '.png']],
+            [[['https://example.com/image2.png', 'images', 'test-slug', '2', 'image2.png-mocked-digest'], '.png']]
+        ])
+    })
     it('should write content to files and remove old files', async (t) => {
         const dirs = { pages: 'articles', images: 'images' }
         const slugValue = 'test-slug'

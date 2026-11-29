@@ -19,6 +19,19 @@ const isImage = convertElement((node): node is Element & { tagName: 'figure', ch
     return false
 })
 
+const isDetails = convertElement('details')
+const isSummery = convertElement('summary')
+const isDiv = convertElement('div')
+const isCallout = convertElement((node): node is Element & { tagName: 'div' } => {
+    //if (isDiv(node) && typeof node.properties?.style === 'string' && node.properties.style.toString().includes('background-color:')) {
+    if (isDiv(node)) {
+        if (node.properties?.style?.toString().includes('background-color:')) {
+            return true
+        }
+    }
+    return false
+})
+
 type LocalImageListItem = {
     url: string
     path: string
@@ -45,7 +58,7 @@ export class LocalImage {
         this.options = options
     }
 
-    localImage(tree: Root): void {
+    localImage(tree: Root | Element): void {
         const options = this.options
         const abbrev = 8
         let imageIndex = 1
@@ -56,8 +69,21 @@ export class LocalImage {
                     check: (node, index, _children, value) => isImage(node) ? [node] : [],
                     fold: false
                 }, {
+                    // トグル（details要素）、この中も個別にパラグラフの正規化を行う
+                    label: 'details' as const,
+                    check: (node) => isDetails(node) ? [node] : [],
+                    fold: false
+                }, {
+                    // コールアウト（背景色付きのdiv要素）、この中も個別にパラグラフの正規化を行う
+                    // 現状では、div の中でもコールアウトだけを対象にしているが、
+                    // 他のブロックタイプも将来的には対象にする可能性がある。
+                    label: 'callout' as const,
+                    check: (node) => isCallout(node) ? [node] : [],
+                    fold: false
+                }, {
                     label: 'others' as const,
-                    check: (node, index, _children, value) => !isImage(node, index, value) ? [node as ElementContent] : [],
+                    check: (node, index, _children, value) => !isImage(node, index, value) && !isDetails(node) && !isCallout(node)
+                        ? [node as ElementContent] : [],
                     fold: true
                 }],
             }),
@@ -74,6 +100,13 @@ export class LocalImage {
                     const imagePath = options.files.imageSrcPath(options.pathResolvers.pageImageSrc(url, options.images, options.slug, imageIndex, filenameDigest, ext))
                     item.contents[0].children[0].properties.src = imagePath
                     imageIndex++
+                } else if (folders.select(item, 'details') || folders.select(item, 'callout')) {
+                    for (const c of item.contents) {
+                        // summmry やアイコンの div などもまとめて処理している。
+                        // 現状、問題ないように見えるが対応が必要になるかもしれない。
+                        this.localImage(c)
+                    }
+                    return [item]
                 }
                 return [item]
             }
