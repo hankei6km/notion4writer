@@ -9,7 +9,7 @@ describe('getMetaPrefixOptions', () => {
         assert.deepStrictEqual(options, {
             type: 'zenn:type:',
             topics: 'zenn:topics:',
-            published: 'zenn:published:'
+            published: 'zenn:published:true'
         })
     })
 })
@@ -18,7 +18,7 @@ describe('Meta', () => {
     const defaultPropsMapping = { title: 'title', tags: 'tags', slug: 'slug' }
     it('should have correct meta object', () => {
         const res = new Meta(defaultPropsMapping).handle({
-            props: { title: 'TITLE', tags: ['zenn:type:idea', 'zenn:topics:one', 'zenn:topics:two', 'zenn:published:'] },
+            props: { title: 'TITLE', tags: ['zenn:type:idea', 'zenn:topics:one', 'zenn:topics:two', 'zenn:published:true'] },
             header: { icon: '🧪' }
         })
         assert.deepStrictEqual(res, {
@@ -31,7 +31,7 @@ describe('Meta', () => {
     })
     it('should have correct meta object(type not present)', () => {
         const res = new Meta(defaultPropsMapping).handle({
-            props: { title: 'TITLE', tags: ['zenn:topics:one', 'zenn:topics:two', 'zenn:published:'] },
+            props: { title: 'TITLE', tags: ['zenn:topics:one', 'zenn:topics:two', 'zenn:published:true'] },
             header: { icon: '🧪' }
         })
         assert.deepStrictEqual(res, {
@@ -44,7 +44,7 @@ describe('Meta', () => {
     })
     it('should have correct meta object(topics not present)', () => {
         const res = new Meta(defaultPropsMapping).handle({
-            props: { title: 'TITLE', tags: ['zenn:type:idea', 'zenn:published:'] },
+            props: { title: 'TITLE', tags: ['zenn:type:idea', 'zenn:published:true'] },
             header: { icon: '🧪' }
         })
         assert.deepStrictEqual(res, {
@@ -72,7 +72,7 @@ describe('Meta', () => {
         const res = new Meta({
             title: '名前', tags: 'タグ', slug: 'slug'
         }).handle({
-            props: { '名前': 'TITLE', 'タグ': ['zenn:type:idea', 'zenn:topics:one', 'zenn:topics:two', 'zenn:published:'] },
+            props: { '名前': 'TITLE', 'タグ': ['zenn:type:idea', 'zenn:topics:one', 'zenn:topics:two', 'zenn:published:true'] },
             header: { icon: '🧪' }
         })
         assert.deepStrictEqual(res, {
