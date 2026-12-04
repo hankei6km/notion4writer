@@ -9,7 +9,7 @@ export function getMetaPrefixOptions(): MetaPrefix {
     return {
         type: 'zenn:type:',
         topics: 'zenn:topics:',
-        published: 'zenn:published:'
+        published: 'zenn:published:true'
     }
 }
 
