@@ -46,6 +46,6 @@
     "mdast-util-gfm-footnote": "^2.1.0",
     "mdast-util-gfm-strikethrough": "^2.0.1",
     "mdast-util-gfm-table": "^2.0.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
